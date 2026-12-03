@@ -1,6 +1,6 @@
 # Sujet des PPE 
 
-[it essentials](itessentials/)
+[it essentials](it-essentials/)
 
 [virtualisation](virtualisation/)
 
