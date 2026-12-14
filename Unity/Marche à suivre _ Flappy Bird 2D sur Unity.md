@@ -63,6 +63,11 @@ public class FlyBehaviour : MonoBehaviour
     {
         transform.rotation = Quaternion.Euler(0, 0, _rb.linearVelocity.y * _rotationSpeed);
     }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        GameManager.instance.GameOver(); // GameManager : étape 6
+    }
 }
 ```
 
@@ -92,3 +97,88 @@ public class MovePipe : MonoBehaviour
 ```
 
 5. Glisser `Pipe` dans le projet pour en faire un **Prefab**, puis le supprimer de la scène.
+
+## 5. Apparition des tuyaux
+
+1. Créer un objet vide `PipeSpawner`, à droite de l'écran.
+2. Lui ajouter le script `PipeSpawner`.
+
+```csharp
+using UnityEngine;
+
+public class PipeSpawner : MonoBehaviour
+{
+    [SerializeField] private float _maxTime = 1.5f;
+    [SerializeField] private float _heightRange = 0.45f;
+    [SerializeField] private GameObject _pipe;
+    private float _timer;
+
+    private void Start()
+    {
+        SpawnPipe();
+    }
+
+    private void Update()
+    {
+        if (_timer > _maxTime)
+        {
+            SpawnPipe();
+            _timer = 0;
+        }
+        _timer += Time.deltaTime;
+    }
+
+    private void SpawnPipe()
+    {
+        Vector3 position = transform.position
+            + new Vector3(0, Random.Range(-_heightRange, _heightRange));
+        GameObject pipe = Instantiate(_pipe, position, Quaternion.identity);
+        Destroy(pipe, 10f);
+    }
+}
+```
+
+3. Glisser le prefab `Pipe` dans le champ **Pipe** de l'inspecteur.
+
+## 6. Game Over et interface
+
+1. Créer un **Canvas** en mode `Scale With Screen Size`.
+2. Ajouter 3 images : titre, « Game Over » et bouton Play.
+3. Cliquer sur **Set Native Size**, ajuster l'échelle, puis **désactiver le Canvas**.
+4. Créer un objet vide `GameManager` avec le script du même nom.
+
+```csharp
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class GameManager : MonoBehaviour
+{
+    public static GameManager instance;
+    [SerializeField] private GameObject _gameOverCanvas;
+
+    private void Awake()
+    {
+        instance = this;
+        Time.timeScale = 1f;
+    }
+
+    public void GameOver()
+    {
+        _gameOverCanvas.SetActive(true);
+        Time.timeScale = 0f;
+    }
+
+    public void RestartGame()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+}
+```
+
+5. Glisser le Canvas dans le champ **Game Over Canvas**.
+6. Sur l'image Play, ajouter un composant `Button` (*Transition* : `None`).
+7. Dans **On Click**, glisser l'objet `GameManager` et choisir `RestartGame`.
+
+:::info
+Si le bouton ne réagit pas : sélectionner `EventSystem` et cliquer sur **Replace with InputSystemUIInputModule**.
+:::
