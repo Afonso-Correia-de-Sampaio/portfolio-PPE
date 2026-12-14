@@ -63,6 +63,11 @@ public class FlyBehaviour : MonoBehaviour
     {
         transform.rotation = Quaternion.Euler(0, 0, _rb.linearVelocity.y * _rotationSpeed);
     }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        GameManager.instance.GameOver(); // GameManager : étape 6
+    }
 }
 ```
 
@@ -213,3 +218,83 @@ public class LoopGround : MonoBehaviour
 :::info
 `Width` doit être plus grand que la largeur de départ du sol. Ajuster la valeur jusqu'à ce que la boucle soit fluide.
 :::
+
+## 8. Score et finitions
+
+### 8.1 Interface du score
+
+1. Créer un **nouveau Canvas** (toujours visible).
+2. Importer **TextMeshPro**.
+3. Télécharger la police Flappy Bird (https://www.dafont.com/04b-19.font)).
+4. `Window > TextMeshPro > Font Asset Creator` : choisir la police, puis **Generate Atlas** et sauvegarder.
+5. Créer 4 textes : `SCORE`, `BEST`, `0` (score actuel) et `0` (meilleur score).
+
+### 8.2 Script `Score`
+
+Créer un objet `Score` sur ce Canvas, avec le script suivant :
+
+```csharp
+using TMPro;
+using UnityEngine;
+
+public class Score : MonoBehaviour
+{
+    public static Score instance;
+    [SerializeField] private TextMeshProUGUI _currentScoreText;
+    [SerializeField] private TextMeshProUGUI _highScoreText;
+    private int _score;
+
+    private void Awake()
+    {
+        instance = this;
+    }
+
+    private void Start()
+    {
+        _currentScoreText.text = _score.ToString();
+        _highScoreText.text = PlayerPrefs.GetInt("HighScore", 0).ToString();
+    }
+
+    public void UpdateScore()
+    {
+        _score++;
+        _currentScoreText.text = _score.ToString();
+
+        if (_score > PlayerPrefs.GetInt("HighScore", 0))
+        {
+            PlayerPrefs.SetInt("HighScore", _score);
+            _highScoreText.text = _score.ToString();
+        }
+    }
+}
+```
+
+Glisser les deux textes `0` dans les champs de l'inspecteur.
+
+:::info
+`PlayerPrefs` convient pour un meilleur score, pas pour de grandes quantités de données.
+:::
+
+### 8.3 Compter les points
+
+1. Dans le prefab `Pipe`, ajouter un `Box Collider 2D` **entre les deux tuyaux** et cocher **Is Trigger**.
+2. Ajouter au prefab le script `PipeIncreaseScore`.
+
+```csharp
+using UnityEngine;
+
+public class PipeIncreaseScore : MonoBehaviour
+{
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Player"))
+        {
+            Score.instance.UpdateScore();
+        }
+    }
+}
+```
+
+3. Sélectionner l'oiseau et régler son **Tag** sur `Player`.
+
+---
