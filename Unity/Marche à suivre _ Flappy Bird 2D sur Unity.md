@@ -6,8 +6,6 @@ tags: [Unity]
 
 # Marche à suivre : Flappy Bird 2D sur Unity
 
-## source: https://youtu.be/hKGzSYXPQwY?si=ttcuTpFAZ0HbfV_s
-
 ---
 
 ## 1. Création du projet et assets
