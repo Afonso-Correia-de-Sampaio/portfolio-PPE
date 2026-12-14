@@ -107,5 +107,3 @@ public class MovePipe : MonoBehaviour
 ```
 
 5. Glisser `Pipe` dans le projet pour en faire un **Prefab**, puis le supprimer de la scène.
-
- NTM
