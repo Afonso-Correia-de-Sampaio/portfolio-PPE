@@ -92,3 +92,45 @@ public class MovePipe : MonoBehaviour
 ```
 
 5. Glisser `Pipe` dans le projet pour en faire un **Prefab**, puis le supprimer de la scène.
+
+## 5. Apparition des tuyaux
+
+1. Créer un objet vide `PipeSpawner`, à droite de l'écran.
+2. Lui ajouter le script `PipeSpawner`.
+
+```csharp
+using UnityEngine;
+
+public class PipeSpawner : MonoBehaviour
+{
+    [SerializeField] private float _maxTime = 1.5f;
+    [SerializeField] private float _heightRange = 0.45f;
+    [SerializeField] private GameObject _pipe;
+    private float _timer;
+
+    private void Start()
+    {
+        SpawnPipe();
+    }
+
+    private void Update()
+    {
+        if (_timer > _maxTime)
+        {
+            SpawnPipe();
+            _timer = 0;
+        }
+        _timer += Time.deltaTime;
+    }
+
+    private void SpawnPipe()
+    {
+        Vector3 position = transform.position
+            + new Vector3(0, Random.Range(-_heightRange, _heightRange));
+        GameObject pipe = Instantiate(_pipe, position, Quaternion.identity);
+        Destroy(pipe, 10f);
+    }
+}
+```
+
+3. Glisser le prefab `Pipe` dans le champ **Pipe** de l'inspecteur.
