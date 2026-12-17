@@ -182,3 +182,39 @@ public class GameManager : MonoBehaviour
 :::info
 Si le bouton ne réagit pas : sélectionner `EventSystem` et cliquer sur **Replace with InputSystemUIInputModule**.
 :::
+
+## 7. Sol en boucle
+
+Ajouter le script `LoopGround` au sol.
+
+```csharp
+using UnityEngine;
+
+public class LoopGround : MonoBehaviour
+{
+    [SerializeField] private float _speed = 0.65f;
+    [SerializeField] private float _width = 6f;
+    private SpriteRenderer _spriteRenderer;
+    private Vector2 _startSize;
+
+    private void Start()
+    {
+        _spriteRenderer = GetComponent<SpriteRenderer>();
+        _startSize = _spriteRenderer.size;
+    }
+
+    private void Update()
+    {
+        _spriteRenderer.size += new Vector2(_speed * Time.deltaTime, 0);
+
+        if (_spriteRenderer.size.x > _width)
+        {
+            _spriteRenderer.size = _startSize;
+        }
+    }
+}
+```
+
+:::info
+`Width` doit être plus grand que la largeur de départ du sol. Ajuster la valeur jusqu'à ce que la boucle soit fluide.
+:::
